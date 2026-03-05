@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดตามสถานะเรื่องร้องเรียน - จ.ภูเก็ต</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #FF6200;
+            --primary-orange-hover: #E65800;
+            --primary-dark: #0A192F;
+            --bg-light: #F4F7F9;
+            --white: #ffffff;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: radial-gradient(circle at top right, #112A46 0%, #060F1D 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF8833 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: var(--white);
+            border-bottom: 4px solid var(--primary-dark);
+        }
+
+        .header h1 {
+            font-family: 'Bai Jamjuree', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p { font-size: 1rem; opacity: 0.9; }
+
+        .search-section { padding: 2rem; }
+
+        .form-group { margin-bottom: 1.5rem; }
+
+        label {
+            display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--primary-dark);
+        }
+
+        input[type="text"] {
+            width: 100%; padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px; font-size: 1rem;
+            font-family: 'Sarabun', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none; border-color: var(--primary-orange);
+        }
+
+        .btn-search {
+            width: 100%; padding: 1rem;
+            background: var(--primary-dark);
+            color: var(--white);
+            border: none; border-radius: 12px;
+            font-size: 1.1rem; font-weight: 600;
+            font-family: 'Bai Jamjuree', sans-serif;
+            cursor: pointer; transition: background 0.3s, transform 0.1s;
+        }
+
+        .btn-search:hover { background: #112A46; }
+        .btn-search:active { transform: scale(0.98); }
+        .btn-search:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+        /* Loading Spinner */
+        .loader {
+            display: none; text-align: center; margin: 1.5rem 0;
+        }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-orange);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Result Card */
+        .result-card {
+            display: none;
+            background: var(--bg-light);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: var(--primary-orange);
+            color: var(--white);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .data-grid {
+            display: grid; gap: 1rem;
+        }
+
+        .data-item {
+            background: var(--white); padding: 1rem;
+            border-radius: 10px; border-left: 4px solid var(--primary-dark);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .data-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+        .data-value { font-weight: 600; color: var(--primary-dark); font-size: 1.05rem; }
+
+        .error-msg {
+            display: none; background: #FEF2F2; color: #DC2626;
+            padding: 1rem; border-radius: 10px; text-align: center;
+            margin-top: 1.5rem; border: 1px solid #FCA5A5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔍 ติดตามสถานะเรื่องร้องเรียน</h1>
+            <p>กรอก Ticket ID หรือเบอร์โทรศัพท์เพื่อตรวจสอบ</p>
+        </div>
+
+        <div class="search-section">
+            <div class="form-group">
+                <label for="searchInput">Ticket ID หรือ เบอร์โทรศัพท์</label>
+                <input type="text" id="searchInput" placeholder="เช่น PKT-20260305-0001 หรือ 0812345678">
+            </div>
+            
+            <button class="btn-search" id="searchBtn" onclick="performSearch()">ตรวจสอบสถานะ</button>
+
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: var(--text-muted);">กำลังค้นหาข้อมูล...</p>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <div class="result-card" id="resultCard">
+                <div class="status-badge" id="resStatus">รอรับเรื่อง</div>
+                
+                <div class="data-grid">
+                    <div class="data-item">
+                        <div class="data-label">Ticket ID</div>
+                        <div class="data-value" id="resTicketId">-</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">ขั้นตอนปัจจุบัน</div>
+                        <div class="data-value" id="resStep">-</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">ผู้รับผิดชอบ / เจ้าหน้าที่</div>
+                        <div class="data-value" id="resOfficer">-</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">อัปเดตล่าสุด</div>
+                        <div class="data-value" id="resUpdateTime">-</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-label">หมายเหตุ</div>
+                        <div class="data-value" id="resNote" style="color: var(--primary-orange);">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            const btn = document.getElementById('searchBtn');
+            const loader = document.getElementById('loader');
+            const resultCard = document.getElementById('resultCard');
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!query) {
+                alert('กรุณากรอก Ticket ID หรือเบอร์โทรศัพท์');
+                return;
+            }
+
+            // Reset UI
+            btn.disabled = true;
+            loader.style.display = 'block';
+            resultCard.style.display = 'none';
+            errorMsg.style.display = 'none';
+
+            // เรียกใช้ฟังก์ชันใน Code.gs
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    btn.disabled = false;
+                    loader.style.display = 'none';
+
+                    if (response.status === 'success') {
+                        const d = response.data;
+                        document.getElementById('resStatus').innerText = 'สถานะ: ' + (d.statusText || '-');
+                        document.getElementById('resTicketId').innerText = d.ticketId || '-';
+                        document.getElementById('resStep').innerText = d.step || '-';
+                        document.getElementById('resOfficer').innerText = d.officer || '-';
+                        document.getElementById('resUpdateTime').innerText = d.updateTime || '-';
+                        document.getElementById('resNote').innerText = d.note || '-';
+                        
+                        resultCard.style.display = 'block';
+                    } else {
+                        errorMsg.innerText = response.message;
+                        errorMsg.style.display = 'block';
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    btn.disabled = false;
+                    loader.style.display = 'none';
+                    errorMsg.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
+                    errorMsg.style.display = 'block';
+                })
+                .searchTicket(query);
+        }
+    </script>
+</body>
+</html>
